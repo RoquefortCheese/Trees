@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://btt5rggi7com4"]
+
+[resource]
+resource_name = "Material"
+cull_mode = 2
+shading_mode = 0

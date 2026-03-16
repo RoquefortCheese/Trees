@@ -1,6 +1,8 @@
 extends CharacterBody3D
 class_name Player
 
+var shield = 3
+var kills = 0
 var camera
 const cameraspeed = 1./200
 const speed = 4
@@ -8,6 +10,7 @@ const jumpvel = 6
 
 func _ready():
 	camera =  $CameraPivot.get_node("Camera3D")
+	$CameraPivot.rotation.y = randf() * PI * 2
 
 func _physics_process(delta: float):
 	var direction = Vector2.ZERO
@@ -38,10 +41,11 @@ func _process(delta: float):
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		else:
 			var hit = camera.get_node("RayCast3D").get_collider()
-			if hit is Entity:
+			if hit is Entity and hit.alive:
+				if Global.sfx:
+					hit.get_node("ShotSound").play()
 				hit.die()
-	if Input.is_action_just_pressed("escape"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+				kills += 1
 
 func _input(event: InputEvent):
 	if event is InputEventMouseMotion:

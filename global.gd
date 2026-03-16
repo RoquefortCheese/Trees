@@ -2,4 +2,5 @@ extends Node
 
 var player
 var map
-var gamestate
+var gamestate = 0
+var sfx = true

@@ -7,15 +7,15 @@ extends Node3D
 @export var mossmesh: Mesh
 @export var glowmesh: Mesh
 @export var finaltreescene: PackedScene
-const worldsize = 128
+const worldsize = 64
 const interfloorgap = 2
 const floorheight = 10
 const totalheight = interfloorgap + floorheight
 const numfloors = 8
 const roomsperfloor = 4
 const mindim = 8
-const maxdim = 24
-var entitiesperfloor = 8
+const maxdim = 20
+var entitiesperfloor = 10
 var lastfloor
 var map = {}
 var exits = {}
@@ -24,10 +24,11 @@ var vinetransforms = []
 var floorstuff = {}
 var loaded = {}
 var minimaps = {}
+var time = 0
 
 func _ready():
 	Global.player = $Player
-	$Player.position = Vector3(worldsize / 2, 0, worldsize / 2)
+	$Player.position = Vector3(randi_range(1, worldsize - 1), 0, randi_range(1, worldsize - 1))
 	$MinimapSprite.scale *= 256 / worldsize
 	worldgen()
 
@@ -36,7 +37,7 @@ func newstone(start: Vector3, end: Vector3, floor: int):
 	stone.create(start, end)
 	floorstuff[floor].append(stone)
 
-func tube(center: Vector3, dimensions: Vector3, floor: int):
+func tube(center: Vector3, dimensions: Vector3, floor: int, invisible: bool = false):
 	for i in range(4):
 		var axis = i / 2 * 2
 		var stone = stonescene.instantiate()
@@ -44,6 +45,7 @@ func tube(center: Vector3, dimensions: Vector3, floor: int):
 		stone.position[axis] += (dimensions[axis] + 0.5) * ((i % 2) * 2 - 1)
 		stone.scale[2 - axis] = dimensions[axis] * 2 + 2
 		stone.scale[1] = dimensions[1] * 2
+		stone.get_node("MeshInstance3D").visible = not invisible
 		floorstuff[floor].append(stone)
 
 func blankmap(fill: bool):
@@ -96,8 +98,8 @@ func loadfloor(floor: int):
 	spawnentities(floor)
 
 func unloadfloor(floor: int):
-	for stone in floorstuff[floor]:
-		remove_child(stone)
+	for thing in floorstuff[floor]:
+		remove_child(thing)
 	loaded[floor] = false
 
 func spawnentities(floor: int):
@@ -107,11 +109,10 @@ func spawnentities(floor: int):
 			var randomtile = Vector2(randi_range(0, worldsize - 1), randi_range(0, worldsize - 1))
 			if not map[floor][randomtile] and randomtile not in occupiedtiles:
 				var entity = entityscene.instantiate()
-				entity.position = Vector3(randomtile.x, totalheight * -(floor + 1) + 1.25, randomtile.y)
+				entity.position = Vector3(randomtile.x + 0.5, totalheight * -(floor + 1) + 1, randomtile.y + 0.5)
 				entity.floor = floor
-				entity.floorheight = entity.position.y - 1.25
 				add_child(entity)
-				floorstuff[floor].append(entity)
+				#floorstuff[floor].append(entity)
 				occupiedtiles.append(randomtile)
 				break
 
@@ -125,10 +126,12 @@ func worldgen():
 		minimaps[floor] = Image.create(worldsize, worldsize, false, Image.FORMAT_RGB8)
 		var topheight = -floor * totalheight
 		tube(Vector3(worldsize / 2, -(floor + 0.5) * totalheight, worldsize / 2), Vector3(worldsize / 2, totalheight / 2, worldsize / 2), floor)
+		if floor == 0:
+			tube(Vector3(worldsize / 2, 8, worldsize / 2), Vector3(worldsize / 2 + 1, 8, worldsize / 2 + 1), 0, true)
 		var exit
 		while true:
 			exit = Vector2(randi_range(0, worldsize - 1), randi_range(0, worldsize - 1))
-			if floor == 0 or not map[floor - 1][exit]:
+			if floor == 0 or (not map[floor - 1][exit] and max(abs(exits[floor - 1].x - exit.x), abs(exits[floor - 1].y - exit.y)) > 8):
 				break
 		exits[floor] = exit
 		#print("checkpoint 2")
@@ -137,7 +140,7 @@ func worldgen():
 		if floor == 0:
 			while true:
 				var treepos = exit + Vector2(0.5, 0.5) + (Vector2.RIGHT * randf_range(4, 6)).rotated(randf() * 2 * PI)
-				if min(treepos.x, treepos.y) > 2 and max(treepos.x, treepos.y) < worldsize - 2:
+				if min(treepos.x, treepos.y) > 2 and max(treepos.x, treepos.y) < worldsize - 2 and ((treepos.x - $Player.position.x) ** 2 + (treepos.y - $Player.position.z) ** 2) ** 0.5 > 4:
 					var oaktree = treescene.instantiate()
 					oaktree.position = Vector3(treepos.x, 0, treepos.y)
 					oaktree.scale *= randf_range(2, 3)
@@ -310,7 +313,7 @@ func worldgen():
 				var relground = topheight + {mossmesh: 0, glowmesh: -totalheight}[texture]
 				var noise = FastNoiseLite.new()
 				noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
-				noise.frequency = 0.015
+				noise.frequency = 0.02
 				noise.offset = Vector3.ONE * randf() * 10000
 				var carpetmap = blankmap(false)
 				for x in range(worldsize):
@@ -320,8 +323,8 @@ func worldgen():
 						if relative > 0:
 							carpetmap[Vector2(x, y)] = true
 							var strength = relative / 2 ** -(relfloor * 0.85)
-							if Vector2(x, y) != barren and strength > 0.25:
-								var size = strength * 2 / 2 ** (relfloor * 0.85)
+							if (barren == null or max(abs(x - barren.x), abs(y - barren.y)) > 1) and strength > 0.25:
+								var size = strength * 1.75 / 2 ** (relfloor * 0.85)
 								for i in range(8):
 									var origin = Vector3(x + randf(), size / 2 + relground, y + randf())
 									var bass = Basis(Vector3.UP, randf() * PI * 2) * size
@@ -344,6 +347,7 @@ func worldgen():
 	#print("checkpoint 10")
 
 func _process(delta: float):
+	time += delta
 	var playerfloor = int(-ceil(($Player.position.y + $Player.get_node("CameraPivot").position.y) / (floorheight + interfloorgap)))
 	if playerfloor != lastfloor:
 		if playerfloor == 4:
@@ -352,7 +356,7 @@ func _process(delta: float):
 		if playerfloor != -1:
 			$MinimapSprite.texture = ImageTexture.create_from_image(minimaps[playerfloor])
 		for floori in range(numfloors):
-			if abs(floori - playerfloor - 1) <= 1:
+			if floori - playerfloor <= 2 and floori - playerfloor >= -1:
 				if not loaded[floori]:
 					loadfloor(floori)
 			else:
@@ -363,6 +367,7 @@ func _process(delta: float):
 		$WorldEnvironment.environment.ambient_light_energy = 0.5 * lightfraction
 		$DirectionalLight1.light_energy = 0.25 * lightfraction
 		$DirectionalLight2.light_energy = 0.25 * lightfraction
+		$Player.get_node("CameraPivot/OmniLight3D").light_energy = 0.25 * (1 - lightfraction)
 		lastfloor = playerfloor
 	if playerfloor != -1:
 		var playertile = Vector2(floor($Player.position.x), floor($Player.position.z))
@@ -375,7 +380,10 @@ func _process(delta: float):
 		for tile in changingtiles:
 			var shade = randi_range(64, 191) if map[playerfloor][tile] else 255
 			minimap.set_pixel(tile.x, tile.y, Color.from_rgba8(shade, shade, shade))
-		minimap.set_pixel(playertile.x, playertile.y, Color.BLUE)
+		if fmod(time, 1) < 0.5:
+			minimap.set_pixel(playertile.x, playertile.y, Color.BLUE)
 		$MinimapSprite.texture.set_image(minimaps[playerfloor])
 	if Input.is_action_just_pressed("toggle minimap"):
 		$MinimapSprite.visible = not $MinimapSprite.visible
+	if Input.is_action_just_pressed("perish"):
+		Global.gamestate = -1

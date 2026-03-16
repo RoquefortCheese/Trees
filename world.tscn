@@ -12,6 +12,11 @@
 [ext_resource type="Texture2D" uid="uid://c73n1qemw4t3e" path="res://thincrosshair.png" id="8_ioo17"]
 [ext_resource type="Script" uid="uid://bx8iod4yafpiy" path="res://crosshair_sprite.gd" id="9_ic0uy"]
 [ext_resource type="PackedScene" uid="uid://4mba14btieg2" path="res://finaltree.tscn" id="9_k3n1d"]
+[ext_resource type="Texture2D" uid="uid://bhq5rl322ba3e" path="res://shieldbar.png" id="13_70uel"]
+[ext_resource type="Script" uid="uid://8utl4mb86er2" path="res://shieldsprite.gd" id="14_hiqwa"]
+[ext_resource type="FontFile" uid="uid://dikgbmijnftwl" path="res://XanhMono-Regular.ttf" id="15_hiqwa"]
+[ext_resource type="Script" uid="uid://bkqv560lewpux" path="res://label.gd" id="16_2u3nc"]
+[ext_resource type="Script" uid="uid://rlnruerpolo8" path="res://killcounter.gd" id="17_udxuc"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pmnf0"]
 transparency = 2
@@ -89,6 +94,13 @@ mesh = SubResource("PlaneMesh_2o6r5")
 
 [sub_resource type="ImageTexture" id="ImageTexture_dwbse"]
 
+[sub_resource type="LabelSettings" id="LabelSettings_2u3nc"]
+font = ExtResource("15_hiqwa")
+font_size = 36
+outline_size = 3
+outline_color = Color(0, 0, 0, 1)
+shadow_size = 0
+
 [node name="World" type="Node3D" unique_id=1503644464]
 script = ExtResource("1_fj7yv")
 stonescene = ExtResource("2_tlwt5")
@@ -132,3 +144,49 @@ texture_filter = 1
 scale = Vector2(4, 4)
 texture = ExtResource("8_ioo17")
 script = ExtResource("9_ic0uy")
+
+[node name="ShieldSprite" type="Sprite2D" parent="." unique_id=388534227]
+texture_filter = 1
+texture_repeat = 2
+scale = Vector2(16, 16)
+texture = ExtResource("13_70uel")
+centered = false
+script = ExtResource("14_hiqwa")
+
+[node name="Stopwatch" type="Label" parent="." unique_id=1844544287]
+visible = false
+z_index = 100
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1152.0
+offset_top = -648.0
+offset_right = -991.999
+offset_bottom = -488.0
+grow_horizontal = 0
+grow_vertical = 0
+label_settings = SubResource("LabelSettings_2u3nc")
+horizontal_alignment = 2
+vertical_alignment = 2
+script = ExtResource("16_2u3nc")
+
+[node name="KillCounter" type="Label" parent="." unique_id=694919150]
+visible = false
+z_index = 100
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -2143.999
+offset_top = -1136.0
+offset_right = -1983.998
+offset_bottom = -976.0
+grow_horizontal = 0
+grow_vertical = 0
+label_settings = SubResource("LabelSettings_2u3nc")
+horizontal_alignment = 2
+vertical_alignment = 2
+script = ExtResource("17_udxuc")

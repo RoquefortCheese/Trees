@@ -1,4 +1,4 @@
 extends Sprite2D
 
-func _ready() -> void:
+func _process(delta: float):
 	position = get_viewport_rect().size / 2

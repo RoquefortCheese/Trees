@@ -2,6 +2,27 @@
 
 [ext_resource type="Script" uid="uid://cwbi503vgrblc" path="res://main.gd" id="1_0xm2m"]
 [ext_resource type="PackedScene" uid="uid://w1bg8ljqa2lt" path="res://world.tscn" id="1_ig7tw"]
+[ext_resource type="FontFile" uid="uid://dikgbmijnftwl" path="res://XanhMono-Regular.ttf" id="3_h2yge"]
+[ext_resource type="Script" uid="uid://ymsdi4pcq5jt" path="res://gradient.gd" id="4_1bvp3"]
+[ext_resource type="AudioStream" uid="uid://bag11uf1oyuss" path="res://A Thousand Wanderers.mp3" id="5_lquwl"]
+[ext_resource type="AudioStream" uid="uid://dxqxv0vspo0ro" path="res://victory.wav" id="6_7mycd"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_1bvp3"]
+font = ExtResource("3_h2yge")
+font_size = 24
+outline_size = 3
+outline_color = Color(0.5019608, 0.5019608, 0.5019608, 1)
+shadow_size = 0
+
+[sub_resource type="Gradient" id="Gradient_h2yge"]
+interpolation_mode = 2
+colors = PackedColorArray(1, 0.5019608, 0, 1, 1, 1, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_1bvp3"]
+gradient = SubResource("Gradient_h2yge")
+width = 256
+height = 128
+fill_to = Vector2(1, 1)
 
 [node name="Main" type="Node" unique_id=431849599]
 script = ExtResource("1_0xm2m")
@@ -13,3 +34,17 @@ offset_left = 40.0
 offset_top = 40.0
 offset_right = 200.0
 offset_bottom = 200.0
+label_settings = SubResource("LabelSettings_1bvp3")
+
+[node name="Gradient" type="Sprite2D" parent="." unique_id=1237295143]
+texture = SubResource("GradientTexture2D_1bvp3")
+centered = false
+script = ExtResource("4_1bvp3")
+
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=444309781]
+stream = ExtResource("5_lquwl")
+parameters/looping = true
+
+[node name="VictorySound" type="AudioStreamPlayer" parent="." unique_id=1215309197]
+stream = ExtResource("6_7mycd")
+volume_db = 5.0

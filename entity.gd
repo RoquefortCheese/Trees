@@ -8,11 +8,13 @@ var cubescale = 0.4
 var cubes = []
 var rotations = []
 var floor
-var floorheight
+var time
 var alive = true
 var bounce = 0
 
 func _ready():
+	time = randf() * PI * 2
+	$RayCast3D.add_exception($CollisionShape3D)
 	for i in range(2):
 		var cube = MeshInstance3D.new()
 		cube.mesh = BoxMesh.new()
@@ -25,9 +27,13 @@ func _ready():
 		rotations.append(Vector3(randf() * PI * 2, randf() * PI * 2, randf() * PI * 2))
 
 func _physics_process(delta: float):
+	time += delta
 	if alive:
 		velocity *= 0.5 ** delta
-		velocity.y += (floorheight + 1 - position.y) ** 2 * sign(floorheight + 1 - position.y) * delta
+		if $RayCast3D.is_colliding():
+			var height = position.y - $RayCast3D.get_collision_point().y
+			velocity.y += (1 - height) ** 2 * sign(1 - height) * 16 * delta
+			velocity.y += sin(time * 2) * 0.5 * delta
 		for cubei in range(len(cubes)):
 			for axis in range(3):
 				cubes[cubei].rotation[axis] += rotations[cubei][axis] * delta
@@ -39,8 +45,16 @@ func _physics_process(delta: float):
 			for i in get_slide_collision_count():
 				var collider = get_slide_collision(i).get_collider()
 				if collider is Player:
-					Global.gamestate = -1
+					if alive:
+						collider.shield -= 1
+						if Global.sfx:
+							$TouchSound.play()
+						die()
+						if collider.shield == 0:
+							Global.gamestate = -1
 	else:
+		velocity.x = 0
+		velocity.z = 0
 		if not is_on_floor():
 			velocity.y -= 10 * delta
 		else:
